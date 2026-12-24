@@ -1,0 +1,102 @@
+<UserControl x:Class="Rebar.UI.Views.MainView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:Rebar.UI.Views"
+             FontSize="12" MinWidth="340" Background="White">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Rebar.UI;component/Views/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <DockPanel Margin="6">
+        <!-- Шапка: марка, арматура, номер позиции, масштаб -->
+        <StackPanel DockPanel.Dock="Top">
+            <GroupBox Header="Марка (конструкция)">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <ComboBox ItemsSource="{Binding Marks}" SelectedItem="{Binding SelectedMark}" DisplayMemberPath="Name"
+                              FontWeight="SemiBold" ToolTip="Позиции нумеруются внутри марки" />
+                    <Button Grid.Column="1" Content="+" Width="26" Command="{Binding NewMarkCommand}" ToolTip="Новая марка" />
+                    <Button Grid.Column="2" Content="✎" Width="26" Command="{Binding RenameMarkCommand}" ToolTip="Переименовать марку" />
+                    <Button Grid.Column="3" Content="✕" Width="26" Command="{Binding DeleteMarkCommand}" ToolTip="Удалить марку" />
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="4" Orientation="Horizontal">
+                        <TextBlock Text="тип" Style="{StaticResource Caption}" />
+                        <ComboBox Width="110" ItemsSource="{Binding ConstructionTypes}" Text="{Binding MarkType, UpdateSourceTrigger=LostFocus}" IsEditable="True" />
+                        <TextBlock Text="бетон" Style="{StaticResource Caption}" Margin="8,0,4,0" />
+                        <TextBox Width="50" Text="{Binding MarkConcrete, UpdateSourceTrigger=LostFocus}" />
+                    </StackPanel>
+                </Grid>
+            </GroupBox>
+
+            <Grid Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <GroupBox Header="Позиция" Margin="0,0,4,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox Width="38" FontWeight="SemiBold" HorizontalContentAlignment="Center"
+                                 Text="{Binding PositionNumber, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button Content="C" Width="22" Command="{Binding ResetNumberCommand}" ToolTip="Сбросить на 1" />
+                        <Button Content="↧" Width="22" Command="{Binding NextNumberCommand}" ToolTip="Первый свободный номер в марке" />
+                    </StackPanel>
+                </GroupBox>
+                <GroupBox Grid.Column="1" Header="Арматура" Margin="0,0,4,0">
+                    <StackPanel Orientation="Horizontal">
+                        <ComboBox Width="70" ItemsSource="{Binding Classes}" SelectedItem="{Binding SelectedClass}" DisplayMemberPath="Name" />
+                        <ComboBox Width="46" ItemsSource="{Binding Diameters}" SelectedItem="{Binding SelectedDiameter}" ToolTip="Диаметр, мм" />
+                    </StackPanel>
+                </GroupBox>
+                <GroupBox Grid.Column="2" Header="m, кг/п.м.">
+                    <TextBlock Text="{Binding MassPerMeter, StringFormat=0.000}" FontSize="15" FontWeight="Bold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="6,0" />
+                </GroupBox>
+            </Grid>
+            <TextBlock Foreground="#B06000" Margin="2,0,2,4" TextWrapping="Wrap"
+                       Visibility="{Binding PositionNumberExists, Converter={StaticResource BoolToVis}}"
+                       Text="Позиция с этим номером уже есть в марке — при записи будет предложена замена." />
+        </StackPanel>
+
+        <!-- Низ: масштаб, обозначения, статус -->
+        <StackPanel DockPanel.Dock="Bottom">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="масштаб 1:" Style="{StaticResource Caption}" />
+                <TextBox Width="46" Text="{Binding ScaleText, UpdateSourceTrigger=PropertyChanged}" />
+                <Button Content="из чертежа" Command="{Binding ScaleFromDrawingCommand}" Style="{StaticResource PickButton}"
+                        ToolTip="DIMSCALE или масштаб активного видового экрана" />
+                <CheckBox Content="старые обозначения (А-III)" IsChecked="{Binding UseLegacyNames}" Margin="8,3,2,3"
+                          ToolTip="ГОСТ 5781-82*: А-I, А-III, Вр-I" />
+            </StackPanel>
+            <TextBlock Text="{Binding Status}" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="2,4,2,0" />
+        </StackPanel>
+
+        <TabControl SelectedIndex="{Binding SelectedTab}" Margin="0,2">
+            <TabItem Header="Позиции">
+                <v:PositionsView DataContext="{Binding Positions}" />
+            </TabItem>
+            <TabItem Header="Спецификации">
+                <v:SpecView DataContext="{Binding Spec}" />
+            </TabItem>
+            <TabItem Header="Детали">
+                <v:DetailsView DataContext="{Binding Details}" />
+            </TabItem>
+            <TabItem Header="Подсчёт">
+                <v:CountView DataContext="{Binding Count}" />
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

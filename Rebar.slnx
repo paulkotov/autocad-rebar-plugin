@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Rebar.Cad/Rebar.Cad.csproj" />
+    <Project Path="src/Rebar.Core/Rebar.Core.csproj" />
+    <Project Path="src/Rebar.UI/Rebar.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Rebar.Tests/Rebar.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Rebar.CadCheck/Rebar.CadCheck.csproj" />
+    <Project Path="tools/Rebar.Preview/Rebar.Preview.csproj" />
+  </Folder>
+</Solution>

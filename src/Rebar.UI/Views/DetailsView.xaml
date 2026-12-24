@@ -1,0 +1,121 @@
+<UserControl x:Class="Rebar.UI.Views.DetailsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <ResourceDictionary Source="/Rebar.UI;component/Views/Styles.xaml" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="4">
+            <ComboBox ItemsSource="{Binding Shapes}" SelectedItem="{Binding Shape}" DisplayMemberPath="Name" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding Shape.Formula}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="2,2,2,4" />
+
+            <!-- Эскиз -->
+            <Border BorderBrush="#D0D0D0" BorderThickness="1" Margin="0,0,0,4" Padding="4" Background="#FAFAFA">
+                <Viewbox Stretch="Uniform" MaxHeight="190">
+                    <Grid Width="340" Height="170">
+                        <Path Data="{Binding SketchGeometry}" Stroke="{StaticResource AccentBrush}" StrokeThickness="2"
+                              StrokeLineJoin="Round" />
+                        <ItemsControl ItemsSource="{Binding SketchLabels}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                                    <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock x:Name="t" Text="{Binding Text}" Width="{Binding Width}" TextAlignment="Center"
+                                               FontSize="11" Foreground="#222222" />
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsConstant}" Value="True">
+                                            <Setter TargetName="t" Property="Foreground" Value="#888888" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </Viewbox>
+            </Border>
+            <TextBlock Text="{Binding SketchLegend}" Style="{StaticResource Info}" TextWrapping="Wrap" />
+
+            <!-- Размеры -->
+            <GroupBox Header="Размеры" Margin="0,4,0,6">
+                <ItemsControl ItemsSource="{Binding Parameters}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="70" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" />
+                                <TextBox Grid.Column="1" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button Grid.Column="2" Content="⌖" Width="24" Style="{StaticResource PickButton}"
+                                        Command="{Binding DataContext.PickParamCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}" ToolTip="Взять с размера или текста на чертеже" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </GroupBox>
+
+            <!-- Количество лягушек по площади (как в исходнике: 600x600 → 4 шт/м² и т.д.) -->
+            <GroupBox Header="Кол-во фиксаторов по площади" Visibility="{Binding IsFrog, Converter={StaticResource BoolToVis}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="S, м²" Style="{StaticResource Caption}" />
+                    <TextBox Width="56" Text="{Binding SupportArea, UpdateSourceTrigger=PropertyChanged}" />
+                    <ComboBox Width="80" ItemsSource="{Binding SupportSpacings}" SelectedItem="{Binding SupportSpacing}" />
+                    <Button Content="= n" Command="{Binding CountSupportsCommand}" />
+                </StackPanel>
+            </GroupBox>
+
+            <!-- Результат -->
+            <GroupBox Header="Результат">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition /><RowDefinition />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="L, мм" Style="{StaticResource Caption}" />
+                        <TextBox Grid.Column="1" Style="{StaticResource ResultBox}" Text="{Binding LengthMm, Mode=OneWay, StringFormat=0}" />
+                        <TextBlock Grid.Column="2" Text="кол-во" Style="{StaticResource Caption}" />
+                        <TextBox Grid.Column="3" Text="{Binding CountText, UpdateSourceTrigger=PropertyChanged}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Row="1" Text="ед., кг" Style="{StaticResource Caption}" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Style="{StaticResource ResultBox}" Text="{Binding UnitMass, Mode=OneWay, StringFormat=0.000}" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="всего, кг" Style="{StaticResource Caption}" />
+                        <TextBox Grid.Row="1" Grid.Column="3" Style="{StaticResource ResultBox}" Text="{Binding TotalMass, Mode=OneWay, StringFormat=0.00}" />
+                    </Grid>
+                    <TextBlock Text="{Binding Error}" Style="{StaticResource Error}" />
+                    <TextBlock Text="{Binding Warning}" Style="{StaticResource Error}" />
+                </StackPanel>
+            </GroupBox>
+
+            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="2,0,2,4">
+                <Run Text="Позиция назначается в марке" />
+                <Run Text="{Binding Main.SelectedMark.Name, Mode=OneWay}" FontWeight="SemiBold" />
+                <Run Text="под номером" />
+                <Run Text="{Binding Main.PositionNumber, Mode=OneWay}" FontWeight="SemiBold" />
+                <Run Text=". Одинаковая деталь не дублируется — предлагается её номер." />
+            </TextBlock>
+            <WrapPanel>
+                <Button Content="Назначить позицию" Style="{StaticResource PrimaryButton}" Command="{Binding AssignPositionCommand}" />
+                <Button Content="Эскиз на чертёж" Command="{Binding DrawSketchCommand}" ToolTip="Эскиз детали с размерами, номером и длиной" />
+                <Button Content="Строка спец." Command="{Binding InsertRowCommand}" ToolTip="Назначить позицию и вставить строку спецификации" />
+            </WrapPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

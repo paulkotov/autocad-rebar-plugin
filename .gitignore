@@ -1,0 +1,21 @@
+# Сборка
+bin/
+obj/
+TestResults/
+*.binlog
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# AutoCAD
+*.bak
+*.dwl
+*.dwl2
+*.sv$
+
+# Локальные настройки
+.claude/settings.local.json

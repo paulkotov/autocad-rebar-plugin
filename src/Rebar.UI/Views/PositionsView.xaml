@@ -1,0 +1,46 @@
+<UserControl x:Class="Rebar.UI.Views.PositionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <ResourceDictionary Source="/Rebar.UI;component/Views/Styles.xaml" />
+    </UserControl.Resources>
+    <DockPanel Margin="4">
+        <GroupBox DockPanel.Dock="Top" Header="Выноска позиции на элемент">
+            <StackPanel>
+                <WrapPanel>
+                    <CheckBox Content="Ø и класс" IsChecked="{Binding WithDiameter}" />
+                    <CheckBox Content="шаг" IsChecked="{Binding WithStep}" Margin="10,3,2,3" />
+                    <ComboBox Width="105" ItemsSource="{Binding Steps}" Text="{Binding Step}" IsEditable="True"
+                              IsEnabled="{Binding WithStep}" />
+                </WrapPanel>
+                <CheckBox Content="после установки — следующий номер" IsChecked="{Binding AutoIncrement}" />
+                <WrapPanel Margin="0,4,0,0">
+                    <Button Content="Установить позицию" Style="{StaticResource PrimaryButton}" Command="{Binding PlaceLeaderCommand}"
+                            ToolTip="Указать элемент (стрелку), затем место номера. Выноска вставляется блоком RE_Выноска_N, конструкция хранится в его скрытом атрибуте." />
+                    <Button Content="Взять с чертежа" Style="{StaticResource PickButton}" Command="{Binding PickFromDrawingCommand}"
+                            ToolTip="Выбрать выноску позиции: марка и номер станут текущими" />
+                </WrapPanel>
+            </StackPanel>
+        </GroupBox>
+
+        <DockPanel DockPanel.Dock="Bottom">
+            <Button DockPanel.Dock="Right" Content="Удалить" Command="{Binding DeleteCommand}" />
+            <Button DockPanel.Dock="Right" Content="В шапку" Command="{Binding UseSelectedCommand}"
+                    ToolTip="Сделать номер, класс и Ø выбранной позиции текущими" />
+            <TextBlock Text="{Binding MarkTotal}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+        </DockPanel>
+
+        <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" MinHeight="120">
+            <DataGrid.InputBindings>
+                <MouseBinding Gesture="LeftDoubleClick" Command="{Binding UseSelectedCommand}" />
+            </DataGrid.InputBindings>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Поз." Binding="{Binding Number}" Width="38" />
+                <DataGridTextColumn Header="Наименование" Binding="{Binding Name}" Width="*" />
+                <DataGridTextColumn Header="Кол." Binding="{Binding Count}" Width="38" />
+                <DataGridTextColumn Header="Масса, кг" Binding="{Binding TotalMass}" Width="64" />
+                <DataGridTextColumn Header="Тип" Binding="{Binding Kind}" Width="48" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>
